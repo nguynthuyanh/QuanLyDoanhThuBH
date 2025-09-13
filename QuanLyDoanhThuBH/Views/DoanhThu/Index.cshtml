@@ -1,0 +1,79 @@
+﻿@* Nếu backend có ViewModel cụ thể, dùng dòng sau (bỏ comment và sửa namespace nếu cần):
+   @model IEnumerable<YourNamespace.Models.RevenueMonthVm>
+*@
+@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Tổng quan Doanh thu";
+    // Nếu controller đưa Model thì dùng Model. Nếu chưa, chúng ta dùng fakeData để demo UI.
+    var fakeData = new[] {
+        new { Year = DateTime.Now.Year, Month = 1, TotalRevenue = 5000000m, InvoiceCount = 10 },
+        new { Year = DateTime.Now.Year, Month = 2, TotalRevenue = 7200000m, InvoiceCount = 12 },
+        new { Year = DateTime.Now.Year, Month = 3, TotalRevenue = 4500000m, InvoiceCount = 8 }
+    };
+    var data = (Model != null && Model.Any()) ? Model : fakeData;
+}
+
+<div class="container mt-3">
+    <h2>@ViewData["Title"]</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label>Năm</label>
+            <input class="form-control" type="number" id="yearInput" value="@DateTime.Now.Year" />
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+            <button id="btnReload" class="btn btn-primary">Tải lại (demo)</button>
+        </div>
+    </div>
+
+    <canvas id="chartRevenue" height="90"></canvas>
+
+    <table class="table table-bordered mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Tháng</th>
+                <th>Năm</th>
+                <th class="text-end">Doanh thu</th>
+                <th class="text-end">Số HĐ</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in data)
+            {
+                <tr>
+                    <td>@r.Month</td>
+                    <td>@r.Year</td>
+                    <td class="text-end">@string.Format("{0:N0} VNĐ", r.TotalRevenue)</td>
+                    <td class="text-end">@r.InvoiceCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function renderChart(dataset){
+        const ctx = document.getElementById('chartRevenue').getContext('2d');
+        if(window._dtChart) window._dtChart.destroy();
+        const labels = dataset.map(d => 'Tháng ' + d.Month);
+        const values = dataset.map(d => d.TotalRevenue);
+        window._dtChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ label: 'Doanh thu', data: values }] },
+            options: { responsive: true }
+        });
+    }
+
+    // Lấy dữ liệu hiện tại render (server-side or fake)
+    const initialData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(data));
+    renderChart(initialData);
+
+    // nút demo: sẽ reload chart (bạn có thể chuyển fetch API khi backend sẵn sàng)
+    document.getElementById('btnReload').addEventListener('click', () => {
+        // demo: không gọi API, chỉ re-render initial
+        renderChart(initialData);
+        alert('Đã reload (demo). Khi backend có API, thay bằng fetch("/api/reports?year=...")');
+    });
+</script>

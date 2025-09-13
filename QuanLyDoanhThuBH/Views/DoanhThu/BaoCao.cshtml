@@ -1,0 +1,45 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Báo cáo Doanh thu";
+    var mode = ViewBag.Mode ?? "month"; // backend có thể set ViewBag.Mode = "quarter" | "year"
+    var year = ViewBag.Year ?? DateTime.Now.Year;
+
+    var data = (Model != null && Model.Any()) ? Model : new[] {
+        new { Label = "Tháng 1", TotalRevenue = 5000000m, InvoiceCount = 10 },
+        new { Label = "Tháng 2", TotalRevenue = 7200000m, InvoiceCount = 12 }
+    };
+}
+
+<div class="container mt-3">
+    <h2>@ViewData["Title"] - @(mode == "quarter" ? "Theo quý" : mode == "year" ? "Theo năm" : "Theo tháng") (@year)</h2>
+
+    <canvas id="chartBaoCao" height="80"></canvas>
+
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr><th>Khoảng</th><th class="text-end">Doanh thu</th><th class="text-end">Số HĐ</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in data)
+            {
+                <tr>
+                    <td>@r.Label</td>
+                    <td class="text-end">@string.Format("{0:N0} VNĐ", r.TotalRevenue)</td>
+                    <td class="text-end">@r.InvoiceCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(data.Select(d => new { label = d.Label, value = d.TotalRevenue })));
+    const labels = chartData.map(d => d.label);
+    const values = chartData.map(d => d.value);
+    new Chart(document.getElementById('chartBaoCao').getContext('2d'), {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'Doanh thu', data: values }] },
+        options: { responsive: true }
+    });
+</script>

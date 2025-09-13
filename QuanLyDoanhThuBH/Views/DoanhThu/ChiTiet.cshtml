@@ -1,0 +1,48 @@
+﻿@* Nếu backend trả model HoaDon: @model YourNamespace.Models.HoaDon *@
+@model dynamic
+
+@{
+    ViewData["Title"] = "Chi tiết Hóa đơn";
+    var hd = Model ?? new
+    {
+        MaHD = 101,
+        NgayTao = DateTime.Now,
+        MaKH = 1,
+        KhachHang = "Nguyễn Văn A",
+        MaSP = 5,
+        TenSP = "SP A",
+        SoLuong = 3,
+        DonGia = 200000m,
+        TongTien = 600000m,
+        ChietKhau = 0m
+    };
+}
+
+<div class="container mt-3">
+    <h2>@ViewData["Title"] - Mã: @hd.MaHD</h2>
+
+    <dl class="row">
+        <dt class="col-sm-3">Ngày tạo</dt>
+        <dd class="col-sm-9">@hd.NgayTao.ToString("dd/MM/yyyy")</dd>
+
+        <dt class="col-sm-3">Khách hàng</dt>
+        <dd class="col-sm-9">@hd.KhachHang (@hd.MaKH)</dd>
+
+        <dt class="col-sm-3">Sản phẩm</dt>
+        <dd class="col-sm-9">@hd.TenSP ?? hd.MaSP</dd>
+
+        <dt class="col-sm-3">Số lượng</dt>
+        <dd class="col-sm-9">@hd.SoLuong</dd>
+
+        <dt class="col-sm-3">Đơn giá</dt>
+        <dd class="col-sm-9">@string.Format("{0:N0} VNĐ", hd.DonGia)</dd>
+
+        <dt class="col-sm-3">Chiết khấu</dt>
+        <dd class="col-sm-9">@string.Format("{0:N0} VNĐ", hd.ChietKhau)</dd>
+
+        <dt class="col-sm-3">Tổng tiền</dt>
+        <dd class="col-sm-9">@string.Format("{0:N0} VNĐ", hd.TongTien)</dd>
+    </dl>
+
+    <a class="btn btn-secondary" href="javascript:history.back()">Quay lại</a>
+</div>
